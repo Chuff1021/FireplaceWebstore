@@ -457,3 +457,10 @@ Published from commit `995a5329` through production deployment
 each category, the three relocated Lopi product pages, all 15 optimized
 Forge & Flame photos, and the 52 current wood appliance URLs in the sitemap.
 All 50 removed product URLs return 404 and were removed from the sitemap.
+
+## December 15, 2026 — Travis Industries FireBuilder
+
+Added Aaron's custom FireBuilder directly above Trusted Hearth Brands on the
+homepage. On wide screens with a mouse or trackpad, a lazy-loaded 600px iframe
+shows the builder inline. The Open FireBuilder link is available at every
+screen size and opens Aaron's custom builder in a new tab.
