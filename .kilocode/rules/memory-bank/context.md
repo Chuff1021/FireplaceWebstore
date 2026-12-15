@@ -464,3 +464,9 @@ Added Aaron's custom FireBuilder directly above Trusted Hearth Brands on the
 homepage. On wide screens with a mouse or trackpad, a lazy-loaded 600px iframe
 shows the builder inline. The Open FireBuilder link is available at every
 screen size and opens Aaron's custom builder in a new tab.
+
+Published commit `25512a7d` through Vercel deployment
+`dpl_9MgPwz8yXp8B9q4yPs5TpLVffqDS`. Browser checks confirmed the model-selection
+screen opens inside the desktop iframe and the phone-sized view opens the
+custom builder in a separate tab. The tablet-sized view also shows the button.
+Verified the iframe loads on the public homepage after promotion.
