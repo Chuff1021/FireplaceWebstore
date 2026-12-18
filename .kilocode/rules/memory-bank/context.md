@@ -482,3 +482,8 @@ and product APIs omit part listings, parts links redirect temporarily to
 Contact, and the sitemap omits the paused catalog. New parts checkout quotes
 and payment authorizations are paused while existing order status checks
 remain available. Restore the flag and redeploy to reopen the catalog.
+
+Published commit `adee9ff5` through production deployment
+`dpl_HvWrk27173G3nq2XnyTS4VS8DG5v`. Verified desktop and mobile navigation,
+eight former public parts paths, catalog/search APIs, the checkout pause,
+and the sitemap on the staged and live deployments.
