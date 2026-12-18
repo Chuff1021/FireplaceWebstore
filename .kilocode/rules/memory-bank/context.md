@@ -496,3 +496,8 @@ remain in their source files and product photos remain in place. Public
 categories, search, product routes and sitemap now respect both storefront
 availability flags. Paused product/category links redirect temporarily to
 Contact. The shared category list applies to desktop and mobile navigation.
+
+Published commit `2a9ccf0d` through production deployment
+`dpl_Ba3Pk9joqVUfZcMicDZETMTLZbgp`. Live browser verification at phone width
+confirmed four departments and zero links to the paused catalogs. Search,
+legacy product/category redirects and the sitemap were verified in production.
