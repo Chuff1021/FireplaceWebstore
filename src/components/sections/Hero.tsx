@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Flame, Search, ShieldCheck, Truck, Wrench } from "lucide-react";
 import { defaultStoreConfig } from "@/lib/store-config";
-import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
+import { PARTS_STOREFRONT_ENABLED, ACCESSORIES_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 const trustItems = [
   { icon: ShieldCheck, label: "Established 1989" },
@@ -36,7 +36,7 @@ export function Hero() {
           </h1>
 
           <p className="mt-7 max-w-2xl text-lg leading-8 text-[#f3e7d4] md:text-xl">
-            Shop fireplaces, inserts, stoves{PARTS_STOREFRONT_ENABLED ? ", and hard-to-find parts" : ", and hearth accessories"} with expert guidance from Aaron&apos;s Fireplace Co.
+            Shop fireplaces, inserts, stoves{PARTS_STOREFRONT_ENABLED ? ", and hard-to-find parts" : ACCESSORIES_STOREFRONT_ENABLED ? ", and hearth accessories" : ", and outdoor fire features"} with expert guidance from Aaron&apos;s Fireplace Co.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">

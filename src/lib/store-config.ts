@@ -1,6 +1,6 @@
 // White-label configuration for fireplace store customization
 // Each store can override these settings with their own values
-import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
+import { ACCESSORIES_STOREFRONT_ENABLED, PARTS_STOREFRONT_ENABLED, isStorefrontCategoryEnabled } from "@/lib/storefront-availability";
 
 export interface StoreConfig {
   // Branding
@@ -106,7 +106,7 @@ export const defaultStoreConfig: StoreConfig = {
   
   seo: {
     metaTitle: PARTS_STOREFRONT_ENABLED ? "Aaron's Fireplace Co. | Fireplaces, Inserts, Stoves & Parts" : "Aaron's Fireplace Co. | Fireplaces, Inserts & Stoves",
-    metaDescription: PARTS_STOREFRONT_ENABLED ? "Shop fireplaces, inserts, stoves, replacement parts, and hearth supplies from Aaron's Fireplace Co. Expert support, trusted brands, and nationwide online ordering." : "Shop fireplaces, inserts, stoves and hearth accessories from Aaron's Fireplace Co. Expert support and trusted brands.",
+    metaDescription: `Shop fireplaces, inserts, stoves${PARTS_STOREFRONT_ENABLED ? ", replacement parts" : ""}${ACCESSORIES_STOREFRONT_ENABLED ? ", and hearth accessories" : ""} from Aaron's Fireplace Co. Expert support and trusted brands.`,
     keywords: [
       "fireplace",
       "fireplace store Republic MO",
@@ -115,12 +115,11 @@ export const defaultStoreConfig: StoreConfig = {
       "electric fireplace",
       "fireplace insert",
       "pellet stove",
-      "fireplace accessories",
+      ...(ACCESSORIES_STOREFRONT_ENABLED ? ["fireplace accessories"] : []),
       "Aaron's Fireplace Co.",
       "Aaron's Fireplace Co.",
       "fireplace superstore",
-      "fireplace parts",
-      "fireplace replacement parts",
+      ...(PARTS_STOREFRONT_ENABLED ? ["fireplace parts", "fireplace replacement parts"] : []),
     ],
   },
 };
@@ -216,9 +215,14 @@ const allProductCategories: ProductCategory[] = [
   },
 ];
 
-// Keep the full category definitions for when the parts storefront reopens.
+// Keep the full category definitions for when the paused storefronts reopen.
 export const productCategories = allProductCategories.filter(
-  (category) => PARTS_STOREFRONT_ENABLED || category.id !== "parts"
+  (category) => isStorefrontCategoryEnabled(category.id)
+);
+export const pausedCategorySlugs = new Set(
+  allProductCategories
+    .filter((category) => !isStorefrontCategoryEnabled(category.id))
+    .flatMap((category) => [category.slug, ...(category.subcategories || []).map((subcategory) => subcategory.slug)])
 );
 
 // Product interface

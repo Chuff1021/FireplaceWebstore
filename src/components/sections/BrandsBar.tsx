@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
+import { loadApplianceProducts } from "@/lib/catalog";
+import { ACCESSORIES_STOREFRONT_ENABLED, PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
-export function BrandsBar() {
+export async function BrandsBar() {
   const brands = [
     { name: "DuraVent", logo: "/brands/efs-featured/duravent.webp", featuredImage: true },
     { name: "Superior", logo: "/brands/efs-featured/superior.webp", featuredImage: true },
@@ -24,6 +26,12 @@ export function BrandsBar() {
     { name: "Fireplace Xtrordinair", logo: "/brands/fireplacex.png", featuredImage: false },
     { name: "Lopi", logo: "/brands/lopi.png", featuredImage: false },
   ];
+  const productBrands = (!ACCESSORIES_STOREFRONT_ENABLED && !PARTS_STOREFRONT_ENABLED)
+    ? (await loadApplianceProducts()).map((product) => product.brand.toLowerCase())
+    : null;
+  const visibleBrands = productBrands
+    ? brands.filter((brand) => productBrands.some((name) => name.includes(brand.name.toLowerCase())))
+    : brands;
 
   return (
     <section className="relative overflow-hidden border-t border-[#ff7a18]/20 bg-[#0d0b0a] py-16 text-white md:py-20" id="featured-brands">
@@ -40,13 +48,13 @@ export function BrandsBar() {
             </h2>
           </div>
           <p className="max-w-xl text-base leading-7 text-[#d8c7b2]">
-            Browse proven fireplace, stove, venting, log set, and hearth accessory brands backed by real product support.
+            {ACCESSORIES_STOREFRONT_ENABLED ? "Browse proven fireplace, stove, venting, log set, and hearth accessory brands backed by real product support." : "Browse proven fireplace and stove brands backed by real product support."}
           </p>
         </div>
 
         <div className="rounded-[2rem] border border-white/12 bg-white/[0.055] p-3 shadow-[0_30px_90px_rgba(0,0,0,0.35)] backdrop-blur-xl md:p-4">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-            {brands.map((brand) => (
+            {visibleBrands.map((brand) => (
               <Link
                 key={brand.name}
                 href={`/search?q=${encodeURIComponent(brand.name)}`}

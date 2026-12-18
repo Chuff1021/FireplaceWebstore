@@ -487,3 +487,12 @@ Published commit `adee9ff5` through production deployment
 `dpl_HvWrk27173G3nq2XnyTS4VS8DG5v`. Verified desktop and mobile navigation,
 eight former public parts paths, catalog/search APIs, the checkout pause,
 and the sitemap on the staged and live deployments.
+
+## Temporary accessories storefront pause
+
+Extended the storefront pause to Accessories and its mantels, remotes,
+doors/screens and logs/media subcategories. The 118 unique accessory listings
+remain in their source files and product photos remain in place. Public
+categories, search, product routes and sitemap now respect both storefront
+availability flags. Paused product/category links redirect temporarily to
+Contact. The shared category list applies to desktop and mobile navigation.

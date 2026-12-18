@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Facebook, Instagram, Youtube, Phone, Mail, MapPin, Clock, ShieldCheck, Truck, Wrench } from "lucide-react";
 import { defaultStoreConfig, productCategories } from "@/lib/store-config";
-import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
+import { PARTS_STOREFRONT_ENABLED, ACCESSORIES_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 const footerLinkClass = "text-sm leading-6 text-[#d8c7b2] transition hover:text-[#ffb36b]";
 const footerHeadingClass = "mb-4 text-xs font-black uppercase tracking-[0.22em] text-[#ff8a24]";
@@ -108,7 +108,7 @@ export function Footer({ lightLogoUrl }: { lightLogoUrl?: string }) {
               {[
                 ["About Us", "/about"],
                 ...(PARTS_STOREFRONT_ENABLED ? [["Parts by Manufacturer", "/parts"]] : []),
-                ["Fireplace & Parts Guides", "/guides"],
+                [PARTS_STOREFRONT_ENABLED ? "Fireplace & Parts Guides" : "Fireplace Guides", "/guides"],
                 ["Insert Planning Worksheet", "/tools/insert-planner"],
                 ["Contact Us", "/contact"],
                 ["Shipping Information", "/shipping"],
@@ -144,7 +144,7 @@ export function Footer({ lightLogoUrl }: { lightLogoUrl?: string }) {
 
         <div className="mt-10 grid gap-4 border-y border-white/10 py-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: Truck, title: PARTS_STOREFRONT_ENABLED ? "Nationwide Parts" : "Nationwide Sales", text: PARTS_STOREFRONT_ENABLED ? "Localized part photos and SKU search" : "Fireplaces, stoves and accessories" },
+            { icon: Truck, title: PARTS_STOREFRONT_ENABLED ? "Nationwide Parts" : "Nationwide Sales", text: PARTS_STOREFRONT_ENABLED ? "Localized part photos and SKU search" : ACCESSORIES_STOREFRONT_ENABLED ? "Fireplaces, stoves and accessories" : "Fireplaces, stoves and inserts" },
             { icon: ShieldCheck, title: "Real Company", text: "Republic, Missouri showroom" },
             { icon: Wrench, title: "Service Support", text: "Gas, wood, and pellet service requests" },
             { icon: Phone, title: "Expert Help", text: "Call before you order if unsure" },

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { categoryProducts, findProduct, hydrateParts, loadApplianceProducts, partsPage } from "@/lib/catalog";
-import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
+import { PARTS_STOREFRONT_ENABLED, isStorefrontCategoryEnabled } from "@/lib/storefront-availability";
 export async function GET(request: NextRequest) {
   try {
     const params = request.nextUrl.searchParams, slug = params.get("slug"), category = params.get("category");
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
       const result = PARTS_STOREFRONT_ENABLED ? await partsPage(new URLSearchParams({ q, pageSize: "24" })) : { products: [] };
       products = products.filter(p => [p.name, p.sku, p.brand, p.description].join(" ").toLowerCase().includes(q)).concat(result.products);
     }
-    if (!PARTS_STOREFRONT_ENABLED) products = products.filter(p => p.categoryId !== "parts");
+    products = products.filter(p => isStorefrontCategoryEnabled(p.categoryId));
     if (params.get("featured") === "true") products = products.filter(p => p.isFeatured);
     products = products.slice(0, category && (category === "parts" || category.endsWith("-parts")) ? Math.min(limit, 48) : limit);
     if (PARTS_STOREFRONT_ENABLED && !slug && category && (category === "parts" || category.endsWith("-parts"))) products = await hydrateParts(products);

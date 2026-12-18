@@ -8,9 +8,9 @@ import { FireBuilderSection } from "@/components/sections/FireBuilderSection";
 
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
+import { PARTS_STOREFRONT_ENABLED, ACCESSORIES_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
-export const metadata = pageMetadata(PARTS_STOREFRONT_ENABLED ? "Fireplaces, Stoves & Replacement Parts" : "Fireplaces, Stoves & Inserts", PARTS_STOREFRONT_ENABLED ? "Shop fireplaces, wood and pellet stoves, inserts and replacement parts nationwide. Visit Aaron’s Fireplace Co. in Republic, serving the Springfield, MO metro." : "Shop fireplaces, wood and pellet stoves, inserts and hearth accessories nationwide. Visit Aaron’s Fireplace Co. in Republic, serving the Springfield, MO metro.", "/");
+export const metadata = pageMetadata(PARTS_STOREFRONT_ENABLED ? "Fireplaces, Stoves & Replacement Parts" : "Fireplaces, Stoves & Inserts", `Shop fireplaces, wood and pellet stoves, inserts and ${PARTS_STOREFRONT_ENABLED ? "replacement parts" : ACCESSORIES_STOREFRONT_ENABLED ? "hearth accessories" : "outdoor fire features"} nationwide. Visit Aaron’s Fireplace Co. in Republic, serving the Springfield, MO metro.`, "/");
 
 export default function HomePage() {
   return (

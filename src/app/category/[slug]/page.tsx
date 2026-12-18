@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { productCategories } from "@/lib/store-config";
+import { pausedCategorySlugs, productCategories } from "@/lib/store-config";
 import { partsDepartmentSlugs } from "@/lib/parts-taxonomy";
 import { categoryProducts, partsPage } from "@/lib/catalog";
 import { PartsCategoryExperience } from "@/components/parts/PartsCategoryExperience";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params, query = searchParameters(await searchParams);
   const isParts = slug === "parts" || partsDepartmentSlugs.has(slug);
-  if (!PARTS_STOREFRONT_ENABLED && isParts) redirect("/contact");
+  if (pausedCategorySlugs.has(slug) || (!PARTS_STOREFRONT_ENABLED && isParts)) redirect("/contact");
   if (!categories.some(c => c.slug === slug)) notFound();
   const requestedPage = Math.max(1, Math.floor(Number(query.get("page")) || 1));
   if (slug === "parts" && query.has("brand") && [...query.keys()].every(k => k === "brand" || k === "page")) {

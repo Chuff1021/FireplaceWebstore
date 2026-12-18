@@ -16,7 +16,7 @@ import { livePartsByKeys, discoveredParts, livePartBySlug } from "@/lib/parts-co
 import { loadWoodFireplaceProducts } from "@/lib/wood-fireplace-scraped";
 import { loadWoodInsertProducts } from "@/lib/wood-inserts-scraped";
 import { loadWoodStoveProducts } from "@/lib/wood-stoves-scraped";
-import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
+import { PARTS_STOREFRONT_ENABLED, isStorefrontCategoryEnabled } from "@/lib/storefront-availability";
 
 const loaders = {
   "accessories": loadAccessoryProducts,
@@ -33,12 +33,15 @@ const loaders = {
   "wood-stoves": loadWoodStoveProducts,
 };
 let appliances: Promise<Product[]> | undefined;
-export function loadApplianceProducts() {
+function loadAllApplianceProducts() {
   appliances ??= Promise.all(Object.values(loaders).map(load => load())).then(groups => {
     // Never publish imported supplier review scores as reviews of Aaron's store.
     return [...new Map(groups.flat().map(p => [p.slug, { ...p, rating: 0, reviewCount: 0 }])).values()];
   }).catch(error => { appliances = undefined; throw error; });
   return appliances;
+}
+export async function loadApplianceProducts() {
+  return (await loadAllApplianceProducts()).filter(p => isStorefrontCategoryEnabled(p.categoryId));
 }
 let partIndex: Promise<Map<string, Product>> | undefined;
 function indexedParts() {
@@ -48,7 +51,7 @@ function indexedParts() {
 export const findProduct = cache(async (slug: string): Promise<Product | null> => {
   const part = (await indexedParts()).get(slug);
   if (part) return PARTS_STOREFRONT_ENABLED ? (await hydrateParts([part]))[0] : part;
-  const appliance = (await loadApplianceProducts()).find(p => p.slug === slug);
+  const appliance = (await loadAllApplianceProducts()).find(p => p.slug === slug);
   if (appliance) return appliance;
   const current = await livePartBySlug(slug);
   if (!current?.catalog) return null;
