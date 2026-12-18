@@ -1,5 +1,6 @@
 // White-label configuration for fireplace store customization
 // Each store can override these settings with their own values
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 export interface StoreConfig {
   // Branding
@@ -62,7 +63,7 @@ export interface StoreConfig {
 // Default configuration — Aaron's Fireplace Co.
 export const defaultStoreConfig: StoreConfig = {
   storeName: "Aaron's Fireplace Co.",
-  tagline: "Fireplaces, inserts, stoves, and parts since 1989",
+  tagline: PARTS_STOREFRONT_ENABLED ? "Fireplaces, inserts, stoves, and parts since 1989" : "Fireplaces, inserts, and stoves since 1989",
   logo: "/logo.png",
   favicon: "/favicon.ico",
   
@@ -104,8 +105,8 @@ export const defaultStoreConfig: StoreConfig = {
   },
   
   seo: {
-    metaTitle: "Aaron's Fireplace Co. | Fireplaces, Inserts, Stoves & Parts",
-    metaDescription: "Shop fireplaces, inserts, stoves, replacement parts, and hearth supplies from Aaron's Fireplace Co. Expert support, trusted brands, and nationwide online ordering.",
+    metaTitle: PARTS_STOREFRONT_ENABLED ? "Aaron's Fireplace Co. | Fireplaces, Inserts, Stoves & Parts" : "Aaron's Fireplace Co. | Fireplaces, Inserts & Stoves",
+    metaDescription: PARTS_STOREFRONT_ENABLED ? "Shop fireplaces, inserts, stoves, replacement parts, and hearth supplies from Aaron's Fireplace Co. Expert support, trusted brands, and nationwide online ordering." : "Shop fireplaces, inserts, stoves and hearth accessories from Aaron's Fireplace Co. Expert support and trusted brands.",
     keywords: [
       "fireplace",
       "fireplace store Republic MO",
@@ -134,7 +135,7 @@ export interface ProductCategory {
   subcategories?: ProductCategory[];
 }
 
-export const productCategories: ProductCategory[] = [
+const allProductCategories: ProductCategory[] = [
   {
     id: "fireplaces",
     name: "Fireplaces",
@@ -214,6 +215,11 @@ export const productCategories: ProductCategory[] = [
     ],
   },
 ];
+
+// Keep the full category definitions for when the parts storefront reopens.
+export const productCategories = allProductCategories.filter(
+  (category) => PARTS_STOREFRONT_ENABLED || category.id !== "parts"
+);
 
 // Product interface
 export interface Product {

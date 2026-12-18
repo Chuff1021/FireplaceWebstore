@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { productCategories } from "@/lib/store-config";
 import { partsDepartmentSlugs } from "@/lib/parts-taxonomy";
 import { categoryProducts, partsPage } from "@/lib/catalog";
@@ -9,6 +9,7 @@ import { CategoryEditorial } from "@/components/category/CategoryEditorial";
 import { categoryEditorial } from "@/lib/seo-categories";
 import { breadcrumbs, jsonLd, pageMetadata, searchParameters, type PageSearch } from "@/lib/seo";
 import { partsBrands } from "@/lib/seo-brands";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<PageSearch> };
 export const dynamic = "force-dynamic";
@@ -25,8 +26,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params, query = searchParameters(await searchParams);
-  if (!categories.some(c => c.slug === slug)) notFound();
   const isParts = slug === "parts" || partsDepartmentSlugs.has(slug);
+  if (!PARTS_STOREFRONT_ENABLED && isParts) redirect("/contact");
+  if (!categories.some(c => c.slug === slug)) notFound();
   const requestedPage = Math.max(1, Math.floor(Number(query.get("page")) || 1));
   if (slug === "parts" && query.has("brand") && [...query.keys()].every(k => k === "brand" || k === "page")) {
     const brand = partsBrands.find(b => b.name.toLowerCase() === query.get("brand")?.toLowerCase());

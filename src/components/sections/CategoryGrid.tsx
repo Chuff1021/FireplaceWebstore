@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Flame } from "lucide-react";
 import { productCategories } from "@/lib/store-config";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 const categoryVisuals: Record<string, string> = {
   fireplaces: "/products-upgraded/wood-fireplaces/fpx-42apex-3.webp",
@@ -26,15 +27,15 @@ export function CategoryGrid() {
               Shop By Category
             </p>
             <h2 className="mt-4 text-[36px] font-black leading-[1.02] tracking-[-0.045em] text-[#1d1712] md:text-[54px]">
-              Shop Fireplaces, Stoves, Inserts, and Parts
+              {PARTS_STOREFRONT_ENABLED ? "Shop Fireplaces, Stoves, Inserts, and Parts" : "Shop Fireplaces, Stoves, Inserts, and Accessories"}
             </h2>
           </div>
           <p className="max-w-xl text-base leading-7 text-[#655649]">
-Start with the hearth category that fits your project, including Fireplace Xtrordinair fireplaces, Lopi stoves and inserts, Fire Garden outdoor fire features, and replacement-part needs.
+            Start with the hearth category that fits your project, including Fireplace Xtrordinair fireplaces, Lopi stoves and inserts, and Fire Garden outdoor fire features{PARTS_STOREFRONT_ENABLED ? ", plus replacement parts." : "."}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 ${PARTS_STOREFRONT_ENABLED ? "xl:grid-cols-6" : "xl:grid-cols-5"}`}>
           {productCategories.map((category) => (
             <Link
               key={category.id}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/lib/cart-store";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 export function CartSlideout() {
   const {
@@ -164,11 +165,11 @@ export function CartSlideout() {
 
               {/* Checkout Button */}
               <Link
-                href="/checkout"
+                href={PARTS_STOREFRONT_ENABLED ? "/checkout" : "/contact"}
                 className="block w-full py-3 bg-orange-600 text-white text-center font-bold rounded-lg hover:bg-orange-700 transition-colors"
                 onClick={closeCart}
               >
-                Proceed to Checkout
+                {PARTS_STOREFRONT_ENABLED ? "Proceed to Checkout" : "Contact for Order Help"}
               </Link>
               <Link
                 href="/cart"

@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { partsModels } from "@/lib/parts-models";
 import { partsBrands } from "@/lib/seo-brands";
 import { partsPage } from "@/lib/catalog";
 import { PartsCategoryExperience } from "@/components/parts/PartsCategoryExperience";
 import { breadcrumbs, jsonLd, pageMetadata, searchParameters, type PageSearch } from "@/lib/seo";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 type Props = { params: Promise<{ brand: string }>; searchParams: Promise<PageSearch> };
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  if (!PARTS_STOREFRONT_ENABLED) return { robots: { index: false } };
   const { brand: slug } = await params;
   const brand = partsBrands.find(b => b.slug === slug);
   const query = searchParameters(await searchParams);
@@ -18,6 +20,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return pageMetadata(`${brand.name} Fireplace & Stove Parts${page > 1 ? ` — Page ${page}` : ""}`, `Find ${brand.name} replacement parts by part number and appliance type. Confirm model, serial limits and package contents with Aaron’s Fireplace Co.`, `/parts/${brand.slug}${page > 1 ? `?page=${page}` : ""}`, [...query.keys()].some(k => ["brand","partType","q","sort"].includes(k)));
 }
 export default async function BrandPage({ params, searchParams }: Props) {
+  if (!PARTS_STOREFRONT_ENABLED) redirect("/contact");
   const { brand: slug } = await params, brand = partsBrands.find(b => b.slug === slug);
   if (!brand) notFound();
   const query = searchParameters(await searchParams);

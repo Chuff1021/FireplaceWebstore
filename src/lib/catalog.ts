@@ -16,6 +16,7 @@ import { livePartsByKeys, discoveredParts, livePartBySlug } from "@/lib/parts-co
 import { loadWoodFireplaceProducts } from "@/lib/wood-fireplace-scraped";
 import { loadWoodInsertProducts } from "@/lib/wood-inserts-scraped";
 import { loadWoodStoveProducts } from "@/lib/wood-stoves-scraped";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 const loaders = {
   "accessories": loadAccessoryProducts,
@@ -46,11 +47,13 @@ function indexedParts() {
 }
 export const findProduct = cache(async (slug: string): Promise<Product | null> => {
   const part = (await indexedParts()).get(slug);
-  if (part) return (await hydrateParts([part]))[0];
+  if (part) return PARTS_STOREFRONT_ENABLED ? (await hydrateParts([part]))[0] : part;
   const appliance = (await loadApplianceProducts()).find(p => p.slug === slug);
   if (appliance) return appliance;
   const current = await livePartBySlug(slug);
-  return current?.catalog ? applyPartsOffers([partFromLive(current)], new Map([[current.key, current]]))[0] : null;
+  if (!current?.catalog) return null;
+  const imported = partFromLive(current);
+  return PARTS_STOREFRONT_ENABLED ? applyPartsOffers([imported], new Map([[current.key, current]]))[0] : imported;
 });
 export async function hydrateParts(products: Product[]) {
   return applyPartsOffers(products, await livePartsByKeys(products.map(p => p.sourceKey || "")));
@@ -70,6 +73,7 @@ export async function catalogIdentities() {
 }
 
 export async function loadCatalogParts() {
+  if (!PARTS_STOREFRONT_ENABLED) return [];
   const [base, added] = await Promise.all([loadBasePartsProducts(), discoveredParts()]);
   const known = new Set(base.map(p => p.sourceKey));
   return base.concat(added.filter(p => p.catalog && !known.has(p.key)).map(partFromLive));

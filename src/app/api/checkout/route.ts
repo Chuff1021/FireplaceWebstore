@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { loadImportedPartsProducts } from "@/lib/parts-products";
 import { hearthCommerce } from "@/lib/parts-commerce";
+import { PARTS_STOREFRONT_ENABLED, PARTS_PAUSED_MESSAGE } from "@/lib/storefront-availability";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -30,6 +31,8 @@ export async function POST(request: Request) {
       )
     )
       throw new Error("Unknown checkout action.");
+    if (!PARTS_STOREFRONT_ENABLED && !["status", "cart_activity"].includes(input.action))
+      return NextResponse.json({ error: PARTS_PAUSED_MESSAGE }, { status: 503, headers: { "Cache-Control": "no-store" } });
     if (input.action === "quote") {
       const catalog = await loadImportedPartsProducts();
       if (!Array.isArray(input.items))

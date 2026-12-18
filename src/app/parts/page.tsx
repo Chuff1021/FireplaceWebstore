@@ -3,8 +3,11 @@ import { loadBasePartsProducts } from "@/lib/parts-products";
 import { partsBrands } from "@/lib/seo-brands";
 import { partsDepartments } from "@/lib/parts-taxonomy";
 import { pageMetadata } from "@/lib/seo";
-export const metadata = pageMetadata("Fireplace Parts by Brand & Appliance", "Browse fireplace and stove replacement parts by manufacturer, appliance type or part number. Get model identification and nationwide order help.", "/parts");
+import { redirect } from "next/navigation";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
+export const metadata = PARTS_STOREFRONT_ENABLED ? pageMetadata("Fireplace Parts by Brand & Appliance", "Browse fireplace and stove replacement parts by manufacturer, appliance type or part number. Get model identification and nationwide order help.", "/parts") : { robots: { index: false } };
 export default async function PartsDirectory() {
+  if (!PARTS_STOREFRONT_ENABLED) redirect("/contact");
   const products = await loadBasePartsProducts();
   const counts = new Map<string, number>();
   for (const p of products) counts.set(p.brand, (counts.get(p.brand) || 0) + 1);

@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { categoryProducts, findProduct, hydrateParts } from "@/lib/catalog";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { breadcrumbs, jsonLd, pageMetadata, productSchema, isSearchEligibleProduct } from "@/lib/seo";
 import { modelsForPart } from "@/lib/parts-models";
 import Link from "next/link";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await findProduct((await params).slug);
+  if (!PARTS_STOREFRONT_ENABLED && product?.categoryId === "parts") return { robots: { index: false, follow: true } };
   return product ? pageMetadata(product.name, `${product.shortDescription.slice(0, 115)} Get part and order help from Aaron's Fireplace Co.`, `/product/${product.slug}`, !isSearchEligibleProduct(product))
     : { title: "Product not found", robots: { index: false, follow: true } };
 }
 export default async function ProductPage({ params }: Props) {
   const product = await findProduct((await params).slug);
   if (!product) notFound();
+  if (!PARTS_STOREFRONT_ENABLED && product.categoryId === "parts") redirect("/contact");
   const group = await categoryProducts(product.subcategoryId || product.categoryId);
   let related = group.filter(p => p.id !== product.id && (product.categoryId !== "parts" || p.brand === product.brand)).slice(0, 4);
   if (product.categoryId === "parts") related = await hydrateParts(related);

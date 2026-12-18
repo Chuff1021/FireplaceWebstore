@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from "lucide-react";
 import { useCartStore } from "@/lib/cart-store";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 function formatPrice(price: number) {
   return new Intl.NumberFormat("en-US", {
@@ -194,14 +195,14 @@ export default function CartPage() {
               </div>
 
               <Link
-                href="/checkout"
+                href={PARTS_STOREFRONT_ENABLED ? "/checkout" : "/contact"}
                 className="block w-full mt-6 py-3 bg-orange-600 text-white text-center font-bold rounded-lg hover:bg-orange-700 transition-colors"
               >
-                Proceed to Checkout
+                {PARTS_STOREFRONT_ENABLED ? "Proceed to Checkout" : "Contact for Order Help"}
               </Link>
 
               {/* Payment Methods */}
-              <div className="mt-6 text-center">
+              {PARTS_STOREFRONT_ENABLED && <div className="mt-6 text-center">
                 <p className="text-xs text-gray-500 mb-2">Card authorization through Square</p>
                 <div className="flex justify-center gap-2 text-gray-400 text-sm">
                   <span>💳 Visa</span>
@@ -209,7 +210,7 @@ export default function CartPage() {
                   <span>💳 Amex</span>
 
                 </div>
-              </div>
+              </div>}
             </div>
           </div>
         </div>

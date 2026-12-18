@@ -5,6 +5,7 @@ import Script from "next/script";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useCartStore } from "@/lib/cart-store";
 import { cartJourneyId, recordCartActivity } from "@/lib/cart-activity";
+import { PARTS_STOREFRONT_ENABLED, PARTS_PAUSED_MESSAGE } from "@/lib/storefront-availability";
 
 type Address = {
   name: string;
@@ -287,6 +288,7 @@ export default function CheckoutPage() {
     };
   }, [authorized, pendingOrder]);
   useEffect(() => {
+    if (!PARTS_STOREFRONT_ENABLED) return;
     const params = new URLSearchParams(window.location.hash.slice(1)),
       quoteId = params.get("quote"),
       token = params.get("token");
@@ -309,6 +311,7 @@ export default function CheckoutPage() {
   }
   const saveCompletedContact = useEffectEvent(() => { void saveContact(); });
   useEffect(() => {
+    if (!PARTS_STOREFRONT_ENABLED) return;
     contactSaveTimer.current = setTimeout(() => saveCompletedContact(), 1200);
     return () => clearTimeout(contactSaveTimer.current);
   }, [address.name, address.email, address.phone]);
@@ -396,11 +399,21 @@ export default function CheckoutPage() {
         </p>
         <p className="mt-5">To complete your order by phone, call <a href="tel:+14177329775" className="font-bold text-orange-700 underline">417-732-9775</a>.</p>
         <Link
-          href="/category/parts"
+          href={PARTS_STOREFRONT_ENABLED ? "/category/parts" : "/"}
           className="mt-8 inline-block text-orange-700 underline"
         >
-          Continue shopping parts
+          {PARTS_STOREFRONT_ENABLED ? "Continue shopping parts" : "Return to homepage"}
         </Link>
+      </main>
+    );
+  if (!PARTS_STOREFRONT_ENABLED)
+    return (
+      <main className="mx-auto min-h-[60vh] max-w-2xl px-4 py-16">
+        <h1 className="text-3xl font-bold">Online parts ordering paused</h1>
+        <p className="mt-5">{PARTS_PAUSED_MESSAGE}</p>
+        {pendingOrder && <p className="mt-4">Checking your existing payment status…</p>}
+        <a href="tel:+14177329775" className="mt-6 inline-block rounded bg-orange-700 px-5 py-3 font-bold text-white">Call Aaron&apos;s</a>
+        <Link href="/" className="ml-4 mt-6 inline-block text-orange-700 underline">Return to homepage</Link>
       </main>
     );
   if (!items.length && !quote)

@@ -470,3 +470,15 @@ Published commit `25512a7d` through Vercel deployment
 screen opens inside the desktop iframe and the phone-sized view opens the
 custom builder in a separate tab. The tablet-sized view also shows the button.
 Verified the iframe loads on the public homepage after promotion.
+
+## Temporary parts storefront pause
+
+At the owner's request, temporarily disabled the public replacement-parts
+storefront with `PARTS_STOREFRONT_ENABLED` in
+`src/lib/storefront-availability.ts`. Catalog source files, photos, imported
+records, supplier connections, stock overrides and order history are retained.
+The public navigation and category cards omit the parts department, search
+and product APIs omit part listings, parts links redirect temporarily to
+Contact, and the sitemap omits the paused catalog. New parts checkout quotes
+and payment authorizations are paused while existing order status checks
+remain available. Restore the flag and redeploy to reopen the catalog.

@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { partsModels } from "@/lib/parts-models";
 import { findProduct } from "@/lib/catalog";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { breadcrumbs, jsonLd, pageMetadata } from "@/lib/seo";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 type Props = { params: Promise<{ brand: string; model: string }> };
 export const dynamic = "force-dynamic";
 async function lookup(params: Props["params"]) { const p = await params; return partsModels.find(m => m.brandSlug === p.brand && m.slug === p.model); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!PARTS_STOREFRONT_ENABLED) return { robots: { index: false } };
   const model = await lookup(params);
   return model ? pageMetadata(`${model.brand} ${model.model} Parts & Model References`, `Browse documented ${model.brand} ${model.model} parts references, source checks and application restrictions. Confirm model and serial information before ordering.`, `/parts/${model.brandSlug}/${model.slug}`) : { robots: { index: false } };
 }
 export default async function ModelPage({ params }: Props) {
+  if (!PARTS_STOREFRONT_ENABLED) redirect("/contact");
   const model = await lookup(params);
   if (!model) notFound();
   const products = await Promise.all(model.parts.map(part => findProduct(part.slug)));
