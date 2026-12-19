@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCrossVendorMatch, vendorLabel, effectivePrice } from "@/lib/cross-vendor";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ sku: string }> }
 ) {
   const { sku } = await params;
+  if (!PARTS_STOREFRONT_ENABLED) return NextResponse.json({ sku, alternates: [] });
   if (!sku) {
     return NextResponse.json({ sku: "", alternates: [] });
   }

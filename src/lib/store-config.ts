@@ -1,5 +1,6 @@
 // White-label configuration for fireplace store customization
 // Each store can override these settings with their own values
+import { ACCESSORIES_STOREFRONT_ENABLED, PARTS_STOREFRONT_ENABLED, isStorefrontCategoryEnabled } from "@/lib/storefront-availability";
 
 export interface StoreConfig {
   // Branding
@@ -62,7 +63,7 @@ export interface StoreConfig {
 // Default configuration — Aaron's Fireplace Co.
 export const defaultStoreConfig: StoreConfig = {
   storeName: "Aaron's Fireplace Co.",
-  tagline: "Fireplaces, inserts, stoves, and parts since 1989",
+  tagline: PARTS_STOREFRONT_ENABLED ? "Fireplaces, inserts, stoves, and parts since 1989" : "Fireplaces, inserts, and stoves since 1989",
   logo: "/logo.png",
   favicon: "/favicon.ico",
   
@@ -104,8 +105,8 @@ export const defaultStoreConfig: StoreConfig = {
   },
   
   seo: {
-    metaTitle: "Aaron's Fireplace Co. | Fireplaces, Inserts, Stoves & Parts",
-    metaDescription: "Shop fireplaces, inserts, stoves, replacement parts, and hearth supplies from Aaron's Fireplace Co. Expert support, trusted brands, and nationwide online ordering.",
+    metaTitle: PARTS_STOREFRONT_ENABLED ? "Aaron's Fireplace Co. | Fireplaces, Inserts, Stoves & Parts" : "Aaron's Fireplace Co. | Fireplaces, Inserts & Stoves",
+    metaDescription: `Shop fireplaces, inserts, stoves${PARTS_STOREFRONT_ENABLED ? ", replacement parts" : ""}${ACCESSORIES_STOREFRONT_ENABLED ? ", and hearth accessories" : ""} from Aaron's Fireplace Co. Expert support and trusted brands.`,
     keywords: [
       "fireplace",
       "fireplace store Republic MO",
@@ -114,12 +115,11 @@ export const defaultStoreConfig: StoreConfig = {
       "electric fireplace",
       "fireplace insert",
       "pellet stove",
-      "fireplace accessories",
+      ...(ACCESSORIES_STOREFRONT_ENABLED ? ["fireplace accessories"] : []),
       "Aaron's Fireplace Co.",
       "Aaron's Fireplace Co.",
       "fireplace superstore",
-      "fireplace parts",
-      "fireplace replacement parts",
+      ...(PARTS_STOREFRONT_ENABLED ? ["fireplace parts", "fireplace replacement parts"] : []),
     ],
   },
 };
@@ -134,7 +134,7 @@ export interface ProductCategory {
   subcategories?: ProductCategory[];
 }
 
-export const productCategories: ProductCategory[] = [
+const allProductCategories: ProductCategory[] = [
   {
     id: "fireplaces",
     name: "Fireplaces",
@@ -215,6 +215,16 @@ export const productCategories: ProductCategory[] = [
   },
 ];
 
+// Keep the full category definitions for when the paused storefronts reopen.
+export const productCategories = allProductCategories.filter(
+  (category) => isStorefrontCategoryEnabled(category.id)
+);
+export const pausedCategorySlugs = new Set(
+  allProductCategories
+    .filter((category) => !isStorefrontCategoryEnabled(category.id))
+    .flatMap((category) => [category.slug, ...(category.subcategories || []).map((subcategory) => subcategory.slug)])
+);
+
 // Product interface
 export interface Product {
   id: string;
@@ -227,6 +237,11 @@ export interface Product {
   salePrice?: number;
   priceType?: "msrp";
   availabilityStatus?: "confirm";
+  sourceKey?: string;
+  partsAvailability?: "available" | "special_order" | "out_of_stock" | "unverified";
+  publishedStockQuantity?: number | null;
+  availabilityCheckedAt?: string;
+  canPurchase?: boolean;
   outdoorFeaturedOrder?: number;
   contactForPricing?: boolean;
   categoryId: string;

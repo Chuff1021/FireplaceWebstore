@@ -8,11 +8,12 @@ import { Search, ShoppingCart, Menu, X, Phone, ChevronDown } from "lucide-react"
 import { useCartStore } from "@/lib/cart-store";
 import { defaultStoreConfig, productCategories } from "@/lib/store-config";
 import { partsDepartmentSlugs } from "@/lib/parts-taxonomy";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 export function Header({ logoUrl }: { logoUrl?: string }) {
   const pathname = usePathname();
   const categorySlug = pathname.split("/")[2];
-  const searchAction = pathname.startsWith("/category/") && (categorySlug === "parts" || partsDepartmentSlugs.has(categorySlug)) ? pathname : "/search";
+  const searchAction = PARTS_STOREFRONT_ENABLED && pathname.startsWith("/category/") && (categorySlug === "parts" || partsDepartmentSlugs.has(categorySlug)) ? pathname : "/search";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -27,7 +28,7 @@ export function Header({ logoUrl }: { logoUrl?: string }) {
         <div className="mx-auto flex max-w-[1640px] items-center justify-between px-5 py-2 text-[13px]">
           <div className="flex items-center divide-x divide-white/20">
             {[
-              "110% Low Price Guaranteed",
+              PARTS_STOREFRONT_ENABLED ? "Nationwide Parts & Product Sales" : "Nationwide Product Sales",
               "Expert Sales Support",
             ].map((message) => (
               <span key={message} className="px-7 first:pl-0 last:pr-0">
@@ -69,7 +70,7 @@ export function Header({ logoUrl }: { logoUrl?: string }) {
                   <input
                     type="text"
                     name="q"
-                    placeholder="Search by brand, model, SKU, or part number"
+                    placeholder={PARTS_STOREFRONT_ENABLED ? "Search by brand, model, SKU, or part number" : "Search by brand, model, or SKU"}
                     className="h-full min-w-0 flex-1 bg-transparent px-4 text-sm text-[#201914] outline-none placeholder:text-[#7a6a5a]"
                   />
                   <button
@@ -208,12 +209,12 @@ export function Header({ logoUrl }: { logoUrl?: string }) {
                 )}
               </div>
             ))}
-            <Link
+            {PARTS_STOREFRONT_ENABLED && <Link
               href="/category/parts"
               className="mr-5 flex h-10 items-center text-xs font-semibold uppercase tracking-[0.08em] text-[#f3e7d4] transition-colors hover:text-[#ffb36b]"
             >
               Parts Department
-            </Link>
+            </Link>}
           </nav>
         </div>
 

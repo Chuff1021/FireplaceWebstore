@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from "lucide-react";
 import { useCartStore } from "@/lib/cart-store";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 function formatPrice(price: number) {
   return new Intl.NumberFormat("en-US", {
@@ -18,9 +19,6 @@ export default function CartPage() {
     updateQuantity,
     clearCart,
     getSubtotal,
-    getShipping,
-    getTax,
-    getTotal,
   } = useCartStore();
 
   if (items.length === 0) {
@@ -178,41 +176,41 @@ export default function CartPage() {
                 <div className="flex justify-between">
                   <span className="text-gray-600">Shipping</span>
                   <span className="font-medium">
-                    {formatPrice(getShipping())}
+                    Calculated at checkout
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Estimated Tax</span>
-                  <span className="font-medium">{formatPrice(getTax())}</span>
+                  <span className="text-gray-600">Tax</span>
+                  <span className="font-medium">Calculated at checkout</span>
                 </div>
 
                 <div className="border-t pt-3 mt-3">
                   <div className="flex justify-between text-lg font-bold">
-                    <span>Total</span>
+                    <span>Items subtotal</span>
                     <span className="text-orange-600">
-                      {formatPrice(getTotal())}
+                      {formatPrice(getSubtotal())}
                     </span>
                   </div>
                 </div>
               </div>
 
               <Link
-                href="/checkout"
+                href={PARTS_STOREFRONT_ENABLED ? "/checkout" : "/contact"}
                 className="block w-full mt-6 py-3 bg-orange-600 text-white text-center font-bold rounded-lg hover:bg-orange-700 transition-colors"
               >
-                Proceed to Checkout
+                {PARTS_STOREFRONT_ENABLED ? "Proceed to Checkout" : "Contact for Order Help"}
               </Link>
 
               {/* Payment Methods */}
-              <div className="mt-6 text-center">
-                <p className="text-xs text-gray-500 mb-2">Secure Payment</p>
+              {PARTS_STOREFRONT_ENABLED && <div className="mt-6 text-center">
+                <p className="text-xs text-gray-500 mb-2">Card authorization through Square</p>
                 <div className="flex justify-center gap-2 text-gray-400 text-sm">
                   <span>💳 Visa</span>
                   <span>💳 MC</span>
                   <span>💳 Amex</span>
-                  <span>🅿️ PayPal</span>
+
                 </div>
-              </div>
+              </div>}
             </div>
           </div>
         </div>

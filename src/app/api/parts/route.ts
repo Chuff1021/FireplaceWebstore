@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { filterPartsCatalog } from "@/lib/parts-catalog";
-import { loadImportedPartsProducts } from "@/lib/parts-products";
-
+import { partsPage } from "@/lib/catalog";
+import { PARTS_STOREFRONT_ENABLED, PARTS_PAUSED_MESSAGE } from "@/lib/storefront-availability";
 export async function GET(request: NextRequest) {
-  try {
-    const products = await loadImportedPartsProducts();
-    return NextResponse.json(filterPartsCatalog(products, request.nextUrl.searchParams));
-  } catch (error) {
+  if (!PARTS_STOREFRONT_ENABLED) return NextResponse.json({ error: PARTS_PAUSED_MESSAGE }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  try { return NextResponse.json(await partsPage(request.nextUrl.searchParams)); }
+  catch (error) {
     console.error("Parts catalog error:", error);
-    return NextResponse.json({ error: "Unable to load parts. Please try again." }, { status: 500 });
+    return NextResponse.json({ error: "Unable to load parts. Please try again." }, { status: 503 });
   }
 }

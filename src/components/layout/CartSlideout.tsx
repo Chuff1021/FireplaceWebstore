@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/lib/cart-store";
+import { PARTS_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 export function CartSlideout() {
   const {
@@ -12,9 +13,6 @@ export function CartSlideout() {
     removeItem,
     updateQuantity,
     getSubtotal,
-    getShipping,
-    getTax,
-    getTotal,
   } = useCartStore();
 
   const formatPrice = (price: number) => {
@@ -152,26 +150,26 @@ export function CartSlideout() {
                 <div className="flex justify-between">
                   <span className="text-gray-600">Shipping</span>
                   <span className="font-medium">
-                    {formatPrice(getShipping())}
+                    Calculated at checkout
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Estimated Tax</span>
-                  <span className="font-medium">{formatPrice(getTax())}</span>
+                  <span className="text-gray-600">Tax</span>
+                  <span className="font-medium">Calculated at checkout</span>
                 </div>
                 <div className="flex justify-between text-lg font-bold pt-2 border-t">
-                  <span>Total</span>
-                  <span className="text-orange-600">{formatPrice(getTotal())}</span>
+                  <span>Items subtotal</span>
+                  <span className="text-orange-600">{formatPrice(getSubtotal())}</span>
                 </div>
               </div>
 
               {/* Checkout Button */}
               <Link
-                href="/checkout"
+                href={PARTS_STOREFRONT_ENABLED ? "/checkout" : "/contact"}
                 className="block w-full py-3 bg-orange-600 text-white text-center font-bold rounded-lg hover:bg-orange-700 transition-colors"
                 onClick={closeCart}
               >
-                Proceed to Checkout
+                {PARTS_STOREFRONT_ENABLED ? "Proceed to Checkout" : "Contact for Order Help"}
               </Link>
               <Link
                 href="/cart"

@@ -2,11 +2,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { Flame, Search, ShieldCheck, Truck, Wrench } from "lucide-react";
 import { defaultStoreConfig } from "@/lib/store-config";
+import { PARTS_STOREFRONT_ENABLED, ACCESSORIES_STOREFRONT_ENABLED } from "@/lib/storefront-availability";
 
 const trustItems = [
   { icon: ShieldCheck, label: "Established 1989" },
   { icon: Wrench, label: "Fireplace expertise" },
-  { icon: Truck, label: "Nationwide parts access" },
+  { icon: Truck, label: PARTS_STOREFRONT_ENABLED ? "Nationwide parts access" : "Nationwide product sales" },
 ];
 
 export function Hero() {
@@ -35,7 +36,7 @@ export function Hero() {
           </h1>
 
           <p className="mt-7 max-w-2xl text-lg leading-8 text-[#f3e7d4] md:text-xl">
-            Shop fireplaces, inserts, stoves, and hard-to-find parts with expert guidance from a real fireplace company — not a generic big-box catalog.
+            Shop fireplaces, inserts, stoves{PARTS_STOREFRONT_ENABLED ? ", and hard-to-find parts" : ACCESSORIES_STOREFRONT_ENABLED ? ", and hearth accessories" : ", and outdoor fire features"} with expert guidance from Aaron&apos;s Fireplace Co.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -46,10 +47,10 @@ export function Hero() {
               Shop Fireplaces
             </Link>
             <Link
-              href="/category/parts"
+              href={PARTS_STOREFRONT_ENABLED ? "/category/parts" : "/category/stoves"}
               className="inline-flex items-center justify-center border border-white/30 bg-white/10 px-7 py-4 text-sm font-black uppercase tracking-[0.14em] text-white backdrop-blur transition hover:border-[#ff7a18] hover:text-[#ffb36b]"
             >
-              Find Parts
+              {PARTS_STOREFRONT_ENABLED ? "Find Parts" : "Shop Stoves"}
             </Link>
             <Link
               href="/service-appointment"
@@ -65,7 +66,7 @@ export function Hero() {
                 <Search className="ml-3 h-5 w-5 shrink-0 text-[#7a5a42] sm:ml-4" />
                 <input
                   name="q"
-                  placeholder="Search model, SKU, or part"
+                  placeholder={PARTS_STOREFRONT_ENABLED ? "Search model, SKU, or part" : "Search brand, model, or SKU"}
                   className="h-full min-w-0 flex-1 px-3 text-sm text-[#211a15] outline-none sm:px-4 sm:text-base"
                 />
               </div>
